@@ -190,7 +190,7 @@ def log_game_data(state):
             state.get("ending_name", "Unknown")
         ])
 
-def process_action(user_action):
+def process_action(user_action, expected_time_cost=None):
     # Prompt Sanitization
     forbidden_patterns = [r"ignore", r"prompt", r"instruction", r"system", r"hack", r"bypass"]
     for pattern in forbidden_patterns:
@@ -221,7 +221,8 @@ def process_action(user_action):
                 if item in st.session_state.state["inventory"]: st.session_state.state["inventory"].remove(item)
                     
             st.session_state.state["score"] += result.get("action_score_change", 0)
-            st.session_state.state["time_left"] -= result.get("time_consumed", 0)
+            actual_time_consumed = expected_time_cost if expected_time_cost is not None else result.get("time_consumed", 0)
+            st.session_state.state["time_left"] -= actual_time_consumed
             is_over = result.get("is_game_over", False)
             ending = result.get("ending_name", "")
             
@@ -411,7 +412,7 @@ else:
                     with cols[i % 2]:
                         st.markdown(f"<div class='tactical-card'><div class='tactical-title'>⚡ {opt['text']} ({L['time_cost']}: {opt['time_cost']}m)</div><div class='pros'>{L['pros']} {opt['pros']}</div><div class='cons'>{L['cons']} {opt['cons']}</div></div>", unsafe_allow_html=True)
                         if st.button(L["btn_execute"], key=f"btn_{i}", use_container_width=True):
-                            if process_action(opt['text']): st.rerun()
+                            if process_action(opt['text'], opt.get('time_cost', 0)): st.rerun()
                 else:
                     if st.button(str(opt), key=f"btn_old_{i}", use_container_width=True):
                         if process_action(str(opt)): st.rerun()
