@@ -102,7 +102,7 @@ ACHIEVEMENT_FILE = "achievements.json"
 
 if not os.path.exists(ACHIEVEMENT_FILE):
     with open(ACHIEVEMENT_FILE, "w", encoding="utf-8") as f:
-        json.dump({"和平守護者": False, "車諾比重演": False, "壯烈犧牲": False, "極速救援": False}, f)
+        json.dump({"和平守護者": False, "全面失控": False, "壯烈犧牲": False, "極速救援": False}, f)
 
 def get_audio_html(filename):
     try:
@@ -259,7 +259,7 @@ def process_action(user_action, expected_time_cost=None):
                 
                 if score >= 100: save_achievement("和平守護者")
                 if score < 0: save_achievement("壯烈犧牲")
-                if "爆" in ending or "熔" in ending or "Explos" in ending or "Melt" in ending: save_achievement("車諾比重演")
+                if "爆" in ending or "熔" in ending or "Explos" in ending or "Melt" in ending: save_achievement("全面失控")
                 if (st.session_state.start_time - st.session_state.state["time_left"]) < 30: save_achievement("極速救援")
                     
             st.session_state.current_options = result.get("options", [])
